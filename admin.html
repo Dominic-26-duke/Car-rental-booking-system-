@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RouteBook — Admin</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="index.html" class="brand"><span class="mark">R</span> RouteBook <span class="hint" style="color:var(--yellow); text-transform:uppercase; font-family:var(--font-body); font-size:12px; margin-left:6px;">Admin</span></a>
+    <nav class="topnav">
+      <a href="index.html">Customer site</a>
+      <button class="linklike no-print" id="logoutBtn">Log out</button>
+    </nav>
+  </header>
+  <div class="route-line"></div>
+
+  <!-- LOGIN GATE -->
+  <div class="login-wrap" id="loginWrap">
+    <div class="panel login-card">
+      <div class="mark-lg">R</div>
+      <h2>Admin access</h2>
+      <p class="muted">Sign in to manage the fleet, bookings and reports.</p>
+      <form id="loginForm">
+        <div class="field mb-16" style="text-align:left;">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required />
+        </div>
+        <p id="loginError" class="hint" style="display:none; color:var(--danger);"></p>
+        <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      </form>
+      <p class="hint mt-16">Demo password: <code>admin123</code> — change it in <code>js/storage.js</code>.</p>
+    </div>
+  </div>
+
+  <!-- ADMIN APP -->
+  <div class="admin-shell" id="adminShell" style="display:none;">
+    <nav class="admin-tabs">
+      <button data-tab="tab-fleet" class="active">Fleet</button>
+      <button data-tab="tab-bookings">Bookings</button>
+      <button data-tab="tab-reserve">New reservation</button>
+      <button data-tab="tab-reports">Reports</button>
+    </nav>
+
+    <main class="admin-main">
+
+      <!-- FLEET TAB -->
+      <section class="tabpanel active" id="tab-fleet">
+        <div class="stat-grid" id="dashStats"></div>
+
+        <div class="section-head">
+          <h2 style="margin:0;">Fleet management</h2>
+          <button class="btn btn-primary" id="addVehicleBtn">+ Add vehicle</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table id="fleetTable">
+              <thead>
+                <tr><th>Vehicle</th><th>Plate</th><th>Seats</th><th>Transmission</th><th>Daily rate</th><th>Status</th><th>Active bookings</th><th>Actions</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOOKINGS TAB -->
+      <section class="tabpanel" id="tab-bookings">
+        <div class="section-head"><h2 style="margin:0;">All bookings</h2></div>
+        <div class="filterbar">
+          <div class="field">
+            <label for="bk-filter-status">Status</label>
+            <select id="bk-filter-status">
+              <option value="">Any</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bk-filter-from">From</label>
+            <input type="date" id="bk-filter-from" />
+          </div>
+          <div class="field">
+            <label for="bk-filter-to">To</label>
+            <input type="date" id="bk-filter-to" />
+          </div>
+          <button class="btn btn-primary" id="bk-filter-apply">Apply</button>
+          <button class="btn btn-outline" id="bk-filter-clear">Clear</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table id="bookingsTable">
+              <thead>
+                <tr><th>Code</th><th>Customer</th><th>Vehicle</th><th>Dates</th><th>Total</th><th>Status</th><th>Source</th><th>Actions</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEW RESERVATION TAB -->
+      <section class="tabpanel" id="tab-reserve">
+        <div class="section-head"><h2 style="margin:0;">Reserve a car for a customer</h2></div>
+        <p class="muted">Use this for walk-in or phone bookings. Only vehicles currently marked "available" are listed.</p>
+        <div class="panel" style="max-width:560px;">
+          <form id="reserveForm">
+            <div class="field mb-16">
+              <label for="rs-vehicle">Vehicle</label>
+              <select id="rs-vehicle" required></select>
+            </div>
+            <div class="form-row mb-16">
+              <div class="field">
+                <label for="rs-start">Pick-up date</label>
+                <input type="date" id="rs-start" required />
+              </div>
+              <div class="field">
+                <label for="rs-end">Return date</label>
+                <input type="date" id="rs-end" required />
+              </div>
+            </div>
+            <div class="field mb-16">
+              <label for="rs-name">Customer name</label>
+              <input type="text" id="rs-name" required />
+            </div>
+            <div class="form-row mb-16">
+              <div class="field">
+                <label for="rs-email">Email (optional)</label>
+                <input type="email" id="rs-email" />
+              </div>
+              <div class="field">
+                <label for="rs-phone">Phone</label>
+                <input type="tel" id="rs-phone" required />
+              </div>
+            </div>
+            <div class="panel mb-16" style="background:var(--concrete); box-shadow:none; padding:12px 16px;">
+              <div class="hint">Estimated total</div>
+              <div id="rs-total" style="font-family:var(--font-mono); font-size:20px; font-weight:600;">—</div>
+            </div>
+            <p id="rs-error" class="hint" style="display:none; color:var(--danger);"></p>
+            <button class="btn btn-primary btn-block" type="submit">Create reservation</button>
+          </form>
+          <div id="rs-result" class="mt-16"></div>
+        </div>
+      </section>
+
+      <!-- REPORTS TAB -->
+      <section class="tabpanel" id="tab-reports">
+        <div class="section-head"><h2 style="margin:0;">Rental reports</h2></div>
+        <div class="filterbar">
+          <div class="field">
+            <label for="rep-from">From</label>
+            <input type="date" id="rep-from" />
+          </div>
+          <div class="field">
+            <label for="rep-to">To</label>
+            <input type="date" id="rep-to" />
+          </div>
+          <button class="btn btn-primary" id="rep-generate">Generate report</button>
+          <button class="btn btn-dark" id="rep-export">Export CSV</button>
+        </div>
+        <div class="stat-grid" id="rep-stats"></div>
+        <div class="panel mb-16" id="rep-chart"></div>
+        <div class="panel" id="rep-table-wrap"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Add/edit vehicle modal -->
+  <div class="modal-backdrop" id="vehicleModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="vehicleModalTitle">Add vehicle</h3>
+        <button class="modal-close" id="vehicleModalClose" aria-label="Close">&times;</button>
+      </div>
+      <form class="modal-body" id="vehicleForm">
+        <input type="hidden" id="vf-id" />
+        <div class="form-row">
+          <div class="field"><label for="vf-make">Make</label><input type="text" id="vf-make" required /></div>
+          <div class="field"><label for="vf-model">Model</label><input type="text" id="vf-model" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="vf-year">Year</label><input type="number" id="vf-year" min="1990" max="2100" required /></div>
+          <div class="field">
+            <label for="vf-category">Category</label>
+            <select id="vf-category" required>
+              <option>Sedan</option><option>SUV</option><option>Van</option>
+              <option>Pickup</option><option>Compact</option><option>Luxury</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="vf-plate">Plate number</label><input type="text" id="vf-plate" required /></div>
+          <div class="field"><label for="vf-seats">Seats</label><input type="number" id="vf-seats" min="1" max="30" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="vf-transmission">Transmission</label>
+            <select id="vf-transmission"><option>Automatic</option><option>Manual</option></select>
+          </div>
+          <div class="field"><label for="vf-dailyRate">Daily rate</label><input type="number" id="vf-dailyRate" min="0" step="1" required /></div>
+        </div>
+        <div class="field">
+          <label for="vf-status">Status</label>
+          <select id="vf-status">
+            <option value="available">Available</option>
+            <option value="maintenance">In maintenance</option>
+            <option value="retired">Retired</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vf-notes">Notes (optional)</label>
+          <textarea id="vf-notes" rows="2"></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Save vehicle</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

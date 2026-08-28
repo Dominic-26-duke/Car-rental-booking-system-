@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RouteBook — Car Rentals</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="index.html" class="brand"><span class="mark">R</span> RouteBook</a>
+    <nav class="topnav">
+      <a href="index.html" class="active">Browse Cars</a>
+      <a href="#lookup">Find My Booking</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+  <div class="route-line"></div>
+
+  <main class="page">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Available now</div>
+        <h1>Find your next ride</h1>
+        <p class="muted">Filter by category, budget and dates — see live availability before you book.</p>
+      </div>
+      <div class="muted" id="resultCount"></div>
+    </div>
+
+    <div class="filterbar">
+      <div class="field">
+        <label for="f-category">Category</label>
+        <select id="f-category"></select>
+      </div>
+      <div class="field">
+        <label for="f-maxprice">Max daily rate</label>
+        <input type="number" id="f-maxprice" min="0" placeholder="Any" />
+      </div>
+      <div class="field">
+        <label for="f-start">Pick-up date</label>
+        <input type="date" id="f-start" />
+      </div>
+      <div class="field">
+        <label for="f-end">Return date</label>
+        <input type="date" id="f-end" />
+      </div>
+      <button class="btn btn-primary" id="f-search">Check availability</button>
+      <button class="btn btn-outline" id="f-reset">Reset</button>
+    </div>
+
+    <div class="vehicle-grid" id="vehicleGrid"></div>
+    <div class="empty" id="emptyState" style="display:none;">
+      <h3>No vehicles match those filters</h3>
+      <p>Try widening your date range or clearing the category / price filters.</p>
+    </div>
+
+    <div class="route-line" style="margin:44px 0 32px;"></div>
+
+    <div class="panel" id="lookup" style="max-width:520px;">
+      <div class="eyebrow">Already booked?</div>
+      <h2 style="margin-bottom:6px;">Find my booking</h2>
+      <p class="muted" style="margin-top:0;">Enter your confirmation code to pull up your ticket.</p>
+      <form id="lookupForm" class="flex gap-8">
+        <input type="text" id="lookup-code" placeholder="e.g. RB-7K3M9QZ" style="flex:1;" />
+        <button class="btn btn-teal" type="submit">Find</button>
+      </form>
+      <div id="lookupResult" class="mt-16"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer no-print">RouteBook Car Rentals — demo booking system.</footer>
+
+  <!-- Booking modal -->
+  <div class="modal-backdrop" id="bookModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Book this vehicle</h3>
+        <button class="modal-close" id="bookModalClose" aria-label="Close">&times;</button>
+      </div>
+      <form class="modal-body" id="bookForm">
+        <input type="hidden" id="bk-vehicleId" />
+        <div><strong id="bk-vehicleLabel"></strong></div>
+        <div class="form-row">
+          <div class="field">
+            <label for="bk-start">Pick-up date</label>
+            <input type="date" id="bk-start" required />
+          </div>
+          <div class="field">
+            <label for="bk-end">Return date</label>
+            <input type="date" id="bk-end" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="bk-name">Full name</label>
+          <input type="text" id="bk-name" required />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="bk-email">Email</label>
+            <input type="email" id="bk-email" required />
+          </div>
+          <div class="field">
+            <label for="bk-phone">Phone</label>
+            <input type="tel" id="bk-phone" required />
+          </div>
+        </div>
+        <div class="panel" style="background:var(--concrete); box-shadow:none; padding:12px 16px;">
+          <div class="hint">Estimated total</div>
+          <div id="bk-total" style="font-family:var(--font-mono); font-size:20px; font-weight:600;">—</div>
+        </div>
+        <p id="bk-error" class="hint" style="display:none; color:var(--danger);"></p>
+        <button class="btn btn-primary btn-block" type="submit" id="bk-submit">Confirm booking</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation modal -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>You're booked</h3>
+        <button class="modal-close" id="confirmModalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="ticket" id="ticket"></div>
+        <div class="flex gap-8 no-print">
+          <button class="btn btn-dark" id="downloadTicket">Download ticket (.txt)</button>
+          <button class="btn btn-outline" id="printTicket">Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
